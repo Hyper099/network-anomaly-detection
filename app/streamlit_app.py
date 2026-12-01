@@ -23,7 +23,7 @@ COLORS = {
     "Flood": "#d32f2f", "Malware": "#6a1b9a", "Probe": "#1565c0",
 }
 
-st.set_page_config(page_title="Network Anomaly Detection", page_icon="🛡️", layout="wide")
+st.set_page_config(page_title="Network Anomaly Detection", layout="wide")
 
 
 @st.cache_resource
@@ -34,7 +34,7 @@ def artifacts():
 arts = artifacts()
 meta = arts.metadata
 
-st.title("🛡️ Network Anomaly Detection")
+st.title("Network Anomaly Detection")
 st.caption(
     "Upload a Wireshark CSV export. Packets are grouped into flows "
     f"(source, destination, protocol, {TIME_WINDOW_SECONDS}s window), 18 behavioural "

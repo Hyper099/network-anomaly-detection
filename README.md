@@ -13,7 +13,7 @@ Classify network traffic captured with **Wireshark** into attack categories. Pac
 A single packet from an HTTP flood looks like normal browsing, so the model classifies **flows** (behaviour over time), the same way IDS tools such as Snort and Suricata reason about traffic.
 
 ```
-Wireshark CSV ──► clean packets ──► group into flows ──► 18 flow features ──► scale ──► XGBoost ──► label + confidence
+Wireshark CSV ──> clean packets ──> group into flows ──> 18 flow features ──> scale ──> XGBoost ──> label + confidence
                   (protocol         (src, dst, protocol,   (rates, inter-arrival            (below 80% confidence
                    normalisation,    5-second window,       stats, TCP flags,                 the flow is reported
                    TCP flags,        flows < 5 packets      port spread, ...)                 as Benign)
