@@ -1,8 +1,5 @@
 {
   "best_model": "XGBoost",
-  "best_accuracy": 0.9947753396029259,
-  "rf_accuracy": 0.9885057471264368,
-  "xgb_accuracy": 0.9947753396029259,
   "classes": [
     "Benign",
     "Brute_Force",
@@ -31,6 +28,35 @@
     "unique_dst_ports",
     "protocol_encoded"
   ],
-  "n_flows_train": 12624,
-  "n_flows_test": 957
+  "n_flows": 2586,
+  "n_capture_files": 36,
+  "class_counts": {
+    "Benign": 1510,
+    "Brute_Force": 655,
+    "Malware": 207,
+    "Probe": 101,
+    "Exploit": 73,
+    "Flood": 40
+  },
+  "random_split": {
+    "accuracy": 0.971,
+    "macro_f1": 0.9403,
+    "test_flows": 518
+  },
+  "grouped_cv": {
+    "folds": 4,
+    "excluded_single_capture_classes": [
+      "Probe"
+    ],
+    "accuracy_mean": 0.6922,
+    "macro_f1_mean": 0.3766,
+    "macro_f1_std": 0.0381,
+    "per_class_f1": {
+      "Benign": 0.882,
+      "Brute_Force": 0.306,
+      "Exploit": 0.222,
+      "Flood": 0.051,
+      "Malware": 0.42
+    }
+  }
 }
