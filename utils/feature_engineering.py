@@ -35,6 +35,24 @@ def normalise_protocol(proto: str) -> str:
     key = str(proto).upper().strip()
     return PROTOCOL_NORMALISE.get(key, key)
 
+
+# Fixed protocol vocabulary (most frequent protocols in the training captures).
+# The integer code of a protocol must be identical in training and inference,
+# so it comes from this list, never from the protocols present in one file.
+PROTOCOL_VOCAB = [
+    'TCP', 'QUIC', 'ICMP', 'TLS', 'DCERPC', 'RPC_NETLOGON', 'EPM', 'SMB2',
+    'SMB', 'UDP', 'HTTP', 'RESP', 'DNS', 'MYSQL', 'IPV4', 'SSHV2', 'ARP',
+    'STP', 'NBNS', 'ICMPV6', 'SSDP', 'NTP', 'MDNS', 'LLMNR', 'FTP',
+    'IGMPV3', 'RLOGIN', 'BROWSER', 'SMTP',
+]
+_PROTOCOL_CODE = {name: i for i, name in enumerate(PROTOCOL_VOCAB)}
+OTHER_PROTOCOL_CODE = len(PROTOCOL_VOCAB)
+
+
+def encode_protocol(proto: str) -> int:
+    """Stable integer code for a normalised protocol name (unknown -> OTHER)."""
+    return _PROTOCOL_CODE.get(normalise_protocol(proto), OTHER_PROTOCOL_CODE)
+
 # ---------------------------------------------------------------------------
 # 1. Info column parsers
 # ---------------------------------------------------------------------------
@@ -131,10 +149,9 @@ def assign_flow_id(df: pd.DataFrame, window: float = TIME_WINDOW_SECONDS) -> pd.
     # Assign window bucket: floor(time / window)
     df['_time_bucket'] = (df['time'] // window).astype(int)
 
-    # Flow id = hash of key + bucket (unique integer per flow)
-    df['flow_id'] = (df['_flow_key'] + '|' + df['_time_bucket'].astype(str)).apply(
-        lambda x: abs(hash(x)) % (10**9)
-    )
+    # Flow id = deterministic group number of (key, bucket).
+    # (Python's hash() is randomised per process, so ids were not reproducible.)
+    df['flow_id'] = df.groupby(['_flow_key', '_time_bucket'], sort=True).ngroup()
 
     df.drop(columns=['_flow_key', '_time_bucket'], inplace=True)
     return df
@@ -192,8 +209,9 @@ def extract_flow_features(df: pd.DataFrame, label_col: Optional[str] = None) -> 
         print(f'    Dropped {dropped} micro-flows (< {MIN_PACKETS_PER_FLOW} packets)')
     # ────────────────────────────────────────────────────────────────────────
 
-    # Encode protocol as integer category
-    agg['protocol_encoded'] = agg['protocol'].astype('category').cat.codes
+    # Encode protocol with the fixed vocabulary so codes match across files
+    # (category codes were previously recomputed per file: train/inference skew)
+    agg['protocol_encoded'] = agg['protocol'].map(encode_protocol).astype(int)
     agg.drop(columns=['protocol'], inplace=True)
 
     # Attach label if available (training mode)
