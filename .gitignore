@@ -1,1 +1,13 @@
-captures
+# Raw packet captures are large; only the sample capture is tracked
+captures/*
+!captures/attack1.csv
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Local tooling
+.claude/
+.env

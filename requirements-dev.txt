@@ -1,0 +1,8 @@
+-r requirements.txt
+pytest==9.2.0
+# Notebooks (01-05)
+jupyter>=1.0.0
+ipykernel>=6.0.0
+matplotlib>=3.7.0
+seaborn>=0.12.0
+huggingface_hub>=0.20.0
