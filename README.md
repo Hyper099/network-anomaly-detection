@@ -2,7 +2,7 @@
 
 Classify network traffic captured with **Wireshark** into attack categories. Packets are grouped into flows, 18 behavioural features are extracted per flow, and an **XGBoost** model labels each flow as **Benign, Brute Force, Exploit, Flood, Malware or Probe**.
 
-**Live demo:** _link added after deployment_ · upload a Wireshark CSV, or use the bundled sample capture.
+**Live demo:** https://jayneel-network-anomaly.streamlit.app (upload a Wireshark CSV, or use the bundled sample capture)
 
 [![CI](https://github.com/Hyper099/network-anomaly-detection/actions/workflows/ci.yml/badge.svg)](https://github.com/Hyper099/network-anomaly-detection/actions/workflows/ci.yml)
 
