@@ -1,5 +1,6 @@
-"""Network Anomaly Detection: upload a Wireshark capture and get per-flow alerts."""
+"""Network Anomaly Detection: upload a packet capture (pcap or Wireshark CSV) and get per-flow alerts."""
 
+import json
 import sys
 from pathlib import Path
 
@@ -16,8 +17,14 @@ from utils.inference import (  # noqa: E402
     read_wireshark_csv,
     summarise,
 )
+from utils.pcap import read_pcap  # noqa: E402
 
-SAMPLE_CAPTURE = ROOT / "captures" / "attack1.csv"
+SAMPLES = {
+    "Port scan from the attack lab (nmap, pcap)": ROOT / "captures" / "lab_probe_syn_scan.pcap",
+    "SSH brute force from the attack lab (hydra, pcap)": ROOT / "captures" / "lab_brute_ssh.pcap",
+    "Normal web browsing from the attack lab (curl, pcap)": ROOT / "captures" / "lab_benign_browsing.pcap",
+    "Public dataset capture (Wireshark CSV)": ROOT / "captures" / "attack1.csv",
+}
 COLORS = {
     "Benign": "#2e7d32", "Brute_Force": "#ef6c00", "Exploit": "#c2185b",
     "Flood": "#d32f2f", "Malware": "#6a1b9a", "Probe": "#1565c0",
@@ -36,7 +43,7 @@ meta = arts.metadata
 
 st.title("Network Anomaly Detection")
 st.caption(
-    "Upload a Wireshark CSV export. Packets are grouped into flows "
+    "Upload a packet capture (.pcap / .pcapng) or a Wireshark CSV export. Packets are grouped into flows "
     f"(source, destination, protocol, {TIME_WINDOW_SECONDS}s window), 18 behavioural "
     "features are extracted, and an XGBoost model labels each flow as Benign, "
     "Brute Force, Exploit, Flood, Malware or Probe."
@@ -44,15 +51,16 @@ st.caption(
 
 with st.sidebar:
     st.header("Input")
-    uploaded = st.file_uploader("Wireshark CSV export", type=["csv"])
-    use_sample = st.toggle("Use the bundled sample capture", value=uploaded is None)
+    uploaded = st.file_uploader("Packet capture", type=["pcap", "pcapng", "cap", "csv"])
+    sample = st.selectbox("Or a bundled sample", list(SAMPLES), disabled=uploaded is not None)
     threshold = st.slider(
         "Confidence threshold (%)", 50, 99, int(CONFIDENCE_THRESHOLD),
         help="Flows predicted below this confidence are reported as Benign.",
     )
     st.markdown(
-        "**How to export:** Wireshark → File → Export Packet Dissections → As CSV "
-        "(keep the default columns: No., Time, Source, Destination, Protocol, Length, Info)."
+        "Captures from tcpdump or Wireshark work as they are (first 200,000 packets). "
+        "A Wireshark CSV export (File, Export Packet Dissections, As CSV) needs the default columns: "
+        "No., Time, Source, Destination, Protocol, Length, Info."
     )
     st.divider()
     st.subheader("Model evaluation")
@@ -67,16 +75,29 @@ with st.sidebar:
         "The gap between the two scores shows the model generalises poorly to captures "
         "it has never seen; see the README."
     )
+    lab_results = ROOT / "lab" / "results.json"
+    if lab_results.exists():
+        lab = json.loads(lab_results.read_text())["lab-trained"]["summary"]
+        st.subheader("Attack lab, held-out run")
+        st.metric(
+            "Attack flows given the right class",
+            f"{lab['attack_flows_correct']} of {lab['attack_flows']}",
+            help="nmap scans, hping3 SYN/UDP/ICMP floods, an HTTP flood and hydra brute force, "
+            "recorded on an isolated Docker network with settings the model was not trained on.",
+        )
+        st.metric("Benign flows wrongly flagged", f"{lab['benign_flows_flagged']} of {lab['benign_flows']}")
 
-source = uploaded.getvalue() if uploaded is not None else (SAMPLE_CAPTURE if use_sample else None)
-if source is None:
-    st.info("Upload a capture or switch on the sample capture in the sidebar.")
-    st.stop()
+if uploaded is not None:
+    source, name = uploaded.getvalue(), uploaded.name
+else:
+    path = SAMPLES[sample]
+    source, name = path, path.name
 
 try:
-    packets = read_wireshark_csv(source)
-except ValueError as err:
-    st.error(str(err))
+    with st.spinner("Reading packets ..."):
+        packets = read_wireshark_csv(source) if name.lower().endswith(".csv") else read_pcap(source)
+except Exception as err:  # malformed upload: show the reason instead of a stack trace
+    st.error(f"Could not read {name}: {err}")
     st.stop()
 
 with st.spinner("Extracting flows and classifying ..."):

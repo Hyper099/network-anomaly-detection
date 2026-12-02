@@ -1,10 +1,13 @@
 """
 Reproducible training + evaluation for the network anomaly classifier.
 
-    python scripts/train.py
+    python scripts/train.py                              # public dataset + attack-lab training run -> models/
+    python scripts/train.py --no-lab --out models/baseline  # public dataset only (the comparison model)
 
 Steps
-1. Load the labelled packets (data/raw_combined.parquet, built by 01_data_loading.ipynb).
+1. Load the labelled packets (data/raw_combined.parquet, built by 01_data_loading.ipynb)
+   and, unless --no-lab, the attack-lab training captures (lab/captures/train/*.pcap,
+   recorded by scripts/run_lab.py; the lab's test run is never used here).
 2. Build flow features per capture file with utils/feature_engineering.py
    (fixed protocol vocabulary, deterministic flow ids).
 3. Evaluate two ways:
@@ -19,6 +22,7 @@ early stopping or model selection.
 
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 import warnings
@@ -36,27 +40,40 @@ from xgboost import XGBClassifier
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+from scripts.run_lab import SCENARIOS  # noqa: E402
 from utils.feature_engineering import (  # noqa: E402
     FEATURE_COLS,
     extract_flow_features,
     preprocess_packets,
 )
+from utils.pcap import read_pcap  # noqa: E402
 
 warnings.filterwarnings("ignore")
 RANDOM_STATE = 42
 DATA_DIR = ROOT / "data"
 MODELS_DIR = ROOT / "models"
+LAB_TRAIN = ROOT / "lab" / "captures" / "train"
 
 
-def build_features() -> pd.DataFrame:
+def _capture_flows(packets: pd.DataFrame, label: str, src_file: str) -> pd.DataFrame:
+    packets = preprocess_packets(packets)
+    packets["label"] = label
+    flows = extract_flow_features(packets, label_col="label")
+    flows["src_file"] = src_file
+    return flows
+
+
+def build_features(with_lab: bool = True) -> pd.DataFrame:
     raw = pd.read_parquet(DATA_DIR / "raw_combined.parquet")
-    frames = []
-    for src_file, grp in raw.groupby("src_file"):
-        packets = preprocess_packets(grp.drop(columns=["src_file"]))
-        packets["label"] = grp["label"].iloc[0]
-        flows = extract_flow_features(packets, label_col="label")
-        flows["src_file"] = src_file
-        frames.append(flows)
+    frames = [
+        _capture_flows(grp.drop(columns=["src_file", "label"]), grp["label"].iloc[0], src_file)
+        for src_file, grp in raw.groupby("src_file")
+    ]
+    if with_lab:
+        for name, (label, _) in SCENARIOS.items():
+            path = LAB_TRAIN / f"{name}.pcap"
+            if path.exists():
+                frames.append(_capture_flows(read_pcap(path), label, f"lab/train/{name}"))
     features = pd.concat(frames, ignore_index=True)
     features.to_parquet(DATA_DIR / "features.parquet", index=False)
     return features
@@ -90,9 +107,15 @@ def fit(X_train: pd.DataFrame, y_train: np.ndarray, n_classes: int):
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--no-lab", action="store_true", help="train on the public dataset only")
+    parser.add_argument("--out", type=Path, default=MODELS_DIR, help="where to save the model")
+    args = parser.parse_args()
+
     print("Building flow features ...")
-    features = build_features()
-    print(f"  {len(features):,} flows from {features['src_file'].nunique()} capture files")
+    features = build_features(with_lab=not args.no_lab)
+    n_lab = features["src_file"].str.startswith("lab/").sum()
+    print(f"  {len(features):,} flows from {features['src_file'].nunique()} capture files ({n_lab} lab flows)")
 
     le = LabelEncoder().fit(features["label"])
     X = features[FEATURE_COLS]
@@ -150,22 +173,25 @@ def main() -> None:
 
     # 3. Final model on all flows
     scaler_final, model_final = fit(X, y, n_classes)
-    MODELS_DIR.mkdir(exist_ok=True)
-    joblib.dump(model_final, MODELS_DIR / "best_model.pkl")
-    joblib.dump(scaler_final, MODELS_DIR / "scaler.pkl")
-    joblib.dump(le, MODELS_DIR / "label_encoder.pkl")
+    out = args.out
+    out.mkdir(parents=True, exist_ok=True)
+    joblib.dump(model_final, out / "best_model.pkl")
+    joblib.dump(scaler_final, out / "scaler.pkl")
+    joblib.dump(le, out / "label_encoder.pkl")
     metadata = {
         "best_model": "XGBoost",
         "classes": le.classes_.tolist(),
         "feature_cols": FEATURE_COLS,
         "n_flows": int(len(features)),
         "n_capture_files": int(features["src_file"].nunique()),
+        "n_lab_flows": int(n_lab),
+        "n_lab_captures": int(features.loc[features["src_file"].str.startswith("lab/"), "src_file"].nunique()),
         "class_counts": features["label"].value_counts().to_dict(),
         "random_split": random_split,
         "grouped_cv": group_split,
     }
-    (MODELS_DIR / "model_metadata.json").write_text(json.dumps(metadata, indent=2))
-    print("\nSaved model, scaler, label encoder and metadata to models/")
+    (out / "model_metadata.json").write_text(json.dumps(metadata, indent=2))
+    print(f"\nSaved model, scaler, label encoder and metadata to {out}")
 
 
 if __name__ == "__main__":

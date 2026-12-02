@@ -1,0 +1,29 @@
+# Isolated attack lab: nothing here can reach the internet or your LAN.
+# victim   - nginx (port 80, /admin behind basic auth) + OpenSSH, and tcpdump as the sensor
+# attacker - nmap, hping3, hydra, curl and ab; also generates the benign traffic
+services:
+  victim:
+    build: ./victim
+    hostname: victim
+    cap_add: [NET_ADMIN, NET_RAW]
+    volumes:
+      - ./captures:/captures
+    networks:
+      lab:
+        ipv4_address: 172.30.0.10
+
+  attacker:
+    build: ./attacker
+    hostname: attacker
+    cap_add: [NET_ADMIN, NET_RAW]
+    depends_on: [victim]
+    networks:
+      lab:
+        ipv4_address: 172.30.0.20
+
+networks:
+  lab:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24

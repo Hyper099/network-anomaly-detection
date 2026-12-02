@@ -28,35 +28,36 @@
     "unique_dst_ports",
     "protocol_encoded"
   ],
-  "n_flows": 2586,
-  "n_capture_files": 36,
+  "n_flows": 2722,
+  "n_capture_files": 47,
+  "n_lab_flows": 136,
+  "n_lab_captures": 11,
   "class_counts": {
-    "Benign": 1510,
-    "Brute_Force": 655,
+    "Benign": 1540,
+    "Brute_Force": 730,
     "Malware": 207,
-    "Probe": 101,
+    "Probe": 111,
     "Exploit": 73,
-    "Flood": 40
+    "Flood": 61
   },
   "random_split": {
-    "accuracy": 0.971,
-    "macro_f1": 0.9403,
-    "test_flows": 518
+    "accuracy": 0.9688,
+    "macro_f1": 0.9243,
+    "test_flows": 545
   },
   "grouped_cv": {
     "folds": 4,
-    "excluded_single_capture_classes": [
-      "Probe"
-    ],
-    "accuracy_mean": 0.6922,
-    "macro_f1_mean": 0.3766,
-    "macro_f1_std": 0.0381,
+    "excluded_single_capture_classes": [],
+    "accuracy_mean": 0.6804,
+    "macro_f1_mean": 0.3964,
+    "macro_f1_std": 0.0643,
     "per_class_f1": {
       "Benign": 0.882,
-      "Brute_Force": 0.306,
-      "Exploit": 0.222,
-      "Flood": 0.051,
-      "Malware": 0.42
+      "Brute_Force": 0.455,
+      "Exploit": 0.114,
+      "Flood": 0.322,
+      "Malware": 0.525,
+      "Probe": 0.011
     }
   }
 }

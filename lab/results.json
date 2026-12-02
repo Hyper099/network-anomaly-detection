@@ -1,0 +1,340 @@
+{
+  "run_at": "2026-12-02T03:27:03Z",
+  "baseline": {
+    "summary": {
+      "model": "XGBoost",
+      "trained_on": "2586 flows from 36 captures",
+      "attack_scenarios": 9,
+      "attack_scenarios_detected": 7,
+      "attack_scenarios_correct_class": 5,
+      "attack_flows": 75,
+      "attack_flows_flagged": 51,
+      "attack_flows_correct": 42,
+      "benign_flows": 42,
+      "benign_flows_flagged": 20
+    },
+    "scenarios": [
+      {
+        "scenario": "benign_browsing",
+        "true_class": "Benign",
+        "tool": "curl",
+        "packets": 1500,
+        "flows": 32,
+        "correct": 14,
+        "correct_pct": 43.8,
+        "flagged_pct": 56.2,
+        "predicted": {
+          "Benign": 14,
+          "Probe": 8,
+          "Brute_Force": 8,
+          "Malware": 1,
+          "Flood": 1
+        }
+      },
+      {
+        "scenario": "benign_downloads",
+        "true_class": "Benign",
+        "tool": "curl",
+        "packets": 318,
+        "flows": 10,
+        "correct": 8,
+        "correct_pct": 80.0,
+        "flagged_pct": 20.0,
+        "predicted": {
+          "Benign": 8,
+          "Brute_Force": 2
+        }
+      },
+      {
+        "scenario": "probe_syn_scan",
+        "true_class": "Probe",
+        "tool": "nmap",
+        "packets": 6004,
+        "flows": 2,
+        "correct": 0,
+        "correct_pct": 0.0,
+        "flagged_pct": 100.0,
+        "predicted": {
+          "Flood": 2
+        }
+      },
+      {
+        "scenario": "probe_connect_scan",
+        "true_class": "Probe",
+        "tool": "nmap",
+        "packets": 1006,
+        "flows": 2,
+        "correct": 0,
+        "correct_pct": 0.0,
+        "flagged_pct": 100.0,
+        "predicted": {
+          "Flood": 2
+        }
+      },
+      {
+        "scenario": "probe_version_scan",
+        "true_class": "Probe",
+        "tool": "nmap",
+        "packets": 99,
+        "flows": 6,
+        "correct": 1,
+        "correct_pct": 16.7,
+        "flagged_pct": 33.3,
+        "predicted": {
+          "Benign": 4,
+          "Malware": 1,
+          "Probe": 1
+        }
+      },
+      {
+        "scenario": "flood_syn",
+        "true_class": "Flood",
+        "tool": "hping3",
+        "packets": 45795,
+        "flows": 6,
+        "correct": 6,
+        "correct_pct": 100.0,
+        "flagged_pct": 100.0,
+        "predicted": {
+          "Flood": 6
+        }
+      },
+      {
+        "scenario": "flood_udp",
+        "true_class": "Flood",
+        "tool": "hping3",
+        "packets": 15489,
+        "flows": 5,
+        "correct": 3,
+        "correct_pct": 60.0,
+        "flagged_pct": 60.0,
+        "predicted": {
+          "Flood": 3,
+          "Benign": 2
+        }
+      },
+      {
+        "scenario": "flood_icmp",
+        "true_class": "Flood",
+        "tool": "hping3",
+        "packets": 31382,
+        "flows": 6,
+        "correct": 6,
+        "correct_pct": 100.0,
+        "flagged_pct": 100.0,
+        "predicted": {
+          "Flood": 6
+        }
+      },
+      {
+        "scenario": "flood_http",
+        "true_class": "Flood",
+        "tool": "ab",
+        "packets": 14110,
+        "flows": 4,
+        "correct": 4,
+        "correct_pct": 100.0,
+        "flagged_pct": 100.0,
+        "predicted": {
+          "Flood": 4
+        }
+      },
+      {
+        "scenario": "brute_ssh",
+        "true_class": "Brute_Force",
+        "tool": "hydra",
+        "packets": 675,
+        "flows": 40,
+        "correct": 22,
+        "correct_pct": 55.0,
+        "flagged_pct": 62.5,
+        "predicted": {
+          "Brute_Force": 22,
+          "Benign": 15,
+          "Probe": 3
+        }
+      },
+      {
+        "scenario": "brute_http",
+        "true_class": "Brute_Force",
+        "tool": "hydra",
+        "packets": 878,
+        "flows": 4,
+        "correct": 0,
+        "correct_pct": 0.0,
+        "flagged_pct": 25.0,
+        "predicted": {
+          "Benign": 3,
+          "Probe": 1
+        }
+      }
+    ]
+  },
+  "lab-trained": {
+    "summary": {
+      "model": "XGBoost",
+      "trained_on": "2722 flows from 47 captures",
+      "attack_scenarios": 9,
+      "attack_scenarios_detected": 8,
+      "attack_scenarios_correct_class": 8,
+      "attack_flows": 75,
+      "attack_flows_flagged": 69,
+      "attack_flows_correct": 67,
+      "benign_flows": 42,
+      "benign_flows_flagged": 10
+    },
+    "scenarios": [
+      {
+        "scenario": "benign_browsing",
+        "true_class": "Benign",
+        "tool": "curl",
+        "packets": 1500,
+        "flows": 32,
+        "correct": 23,
+        "correct_pct": 71.9,
+        "flagged_pct": 28.1,
+        "predicted": {
+          "Benign": 23,
+          "Probe": 7,
+          "Brute_Force": 2
+        }
+      },
+      {
+        "scenario": "benign_downloads",
+        "true_class": "Benign",
+        "tool": "curl",
+        "packets": 318,
+        "flows": 10,
+        "correct": 9,
+        "correct_pct": 90.0,
+        "flagged_pct": 10.0,
+        "predicted": {
+          "Benign": 9,
+          "Brute_Force": 1
+        }
+      },
+      {
+        "scenario": "probe_syn_scan",
+        "true_class": "Probe",
+        "tool": "nmap",
+        "packets": 6004,
+        "flows": 2,
+        "correct": 2,
+        "correct_pct": 100.0,
+        "flagged_pct": 100.0,
+        "predicted": {
+          "Probe": 2
+        }
+      },
+      {
+        "scenario": "probe_connect_scan",
+        "true_class": "Probe",
+        "tool": "nmap",
+        "packets": 1006,
+        "flows": 2,
+        "correct": 1,
+        "correct_pct": 50.0,
+        "flagged_pct": 50.0,
+        "predicted": {
+          "Probe": 1,
+          "Benign": 1
+        }
+      },
+      {
+        "scenario": "probe_version_scan",
+        "true_class": "Probe",
+        "tool": "nmap",
+        "packets": 99,
+        "flows": 6,
+        "correct": 6,
+        "correct_pct": 100.0,
+        "flagged_pct": 100.0,
+        "predicted": {
+          "Probe": 6
+        }
+      },
+      {
+        "scenario": "flood_syn",
+        "true_class": "Flood",
+        "tool": "hping3",
+        "packets": 45795,
+        "flows": 6,
+        "correct": 6,
+        "correct_pct": 100.0,
+        "flagged_pct": 100.0,
+        "predicted": {
+          "Flood": 6
+        }
+      },
+      {
+        "scenario": "flood_udp",
+        "true_class": "Flood",
+        "tool": "hping3",
+        "packets": 15489,
+        "flows": 5,
+        "correct": 4,
+        "correct_pct": 80.0,
+        "flagged_pct": 80.0,
+        "predicted": {
+          "Flood": 4,
+          "Benign": 1
+        }
+      },
+      {
+        "scenario": "flood_icmp",
+        "true_class": "Flood",
+        "tool": "hping3",
+        "packets": 31382,
+        "flows": 6,
+        "correct": 6,
+        "correct_pct": 100.0,
+        "flagged_pct": 100.0,
+        "predicted": {
+          "Flood": 6
+        }
+      },
+      {
+        "scenario": "flood_http",
+        "true_class": "Flood",
+        "tool": "ab",
+        "packets": 14110,
+        "flows": 4,
+        "correct": 4,
+        "correct_pct": 100.0,
+        "flagged_pct": 100.0,
+        "predicted": {
+          "Flood": 4
+        }
+      },
+      {
+        "scenario": "brute_ssh",
+        "true_class": "Brute_Force",
+        "tool": "hydra",
+        "packets": 675,
+        "flows": 40,
+        "correct": 38,
+        "correct_pct": 95.0,
+        "flagged_pct": 97.5,
+        "predicted": {
+          "Brute_Force": 38,
+          "Probe": 1,
+          "Benign": 1
+        }
+      },
+      {
+        "scenario": "brute_http",
+        "true_class": "Brute_Force",
+        "tool": "hydra",
+        "packets": 878,
+        "flows": 4,
+        "correct": 0,
+        "correct_pct": 0.0,
+        "flagged_pct": 25.0,
+        "predicted": {
+          "Benign": 3,
+          "Probe": 1
+        }
+      }
+    ]
+  }
+}

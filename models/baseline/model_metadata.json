@@ -1,0 +1,64 @@
+{
+  "best_model": "XGBoost",
+  "classes": [
+    "Benign",
+    "Brute_Force",
+    "Exploit",
+    "Flood",
+    "Malware",
+    "Probe"
+  ],
+  "feature_cols": [
+    "packet_count",
+    "avg_length",
+    "std_length",
+    "min_length",
+    "max_length",
+    "avg_iat",
+    "std_iat",
+    "duration",
+    "bytes_per_second",
+    "packets_per_second",
+    "syn_count",
+    "ack_count",
+    "fin_count",
+    "rst_count",
+    "http_request_count",
+    "http_response_count",
+    "unique_dst_ports",
+    "protocol_encoded"
+  ],
+  "n_flows": 2586,
+  "n_capture_files": 36,
+  "n_lab_flows": 0,
+  "n_lab_captures": 0,
+  "class_counts": {
+    "Benign": 1510,
+    "Brute_Force": 655,
+    "Malware": 207,
+    "Probe": 101,
+    "Exploit": 73,
+    "Flood": 40
+  },
+  "random_split": {
+    "accuracy": 0.971,
+    "macro_f1": 0.9403,
+    "test_flows": 518
+  },
+  "grouped_cv": {
+    "folds": 4,
+    "excluded_single_capture_classes": [
+      "Probe"
+    ],
+    "accuracy_mean": 0.6922,
+    "macro_f1_mean": 0.3766,
+    "macro_f1_std": 0.0381,
+    "per_class_f1": {
+      "Benign": 0.882,
+      "Brute_Force": 0.306,
+      "Exploit": 0.222,
+      "Flood": 0.051,
+      "Malware": 0.42
+    }
+  }
+}

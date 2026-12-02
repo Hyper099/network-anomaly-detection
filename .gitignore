@@ -1,6 +1,7 @@
-# Raw packet captures are large; only the sample capture is tracked
+# Raw packet captures are large; only the small samples used by the app are tracked
 captures/*
 !captures/attack1.csv
+!captures/lab_*.pcap
 
 # Python
 __pycache__/
